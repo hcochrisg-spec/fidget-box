@@ -4,30 +4,1912 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fidget room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #e8e1d2; }
-  iframe { display: block; width: 100vw; height: 100vh; border: 0; }
-  .fallback { margin: 0; padding: 24px; color: #26231e; font-family: system-ui, sans-serif; line-height: 1.5; }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --paper: #e8e1d2;
+    --card: #f5f0e4;
+    --ink: #26231e;
+    --muted: #6f6656;
+    --rose: #c4617f;
+    --teal: #2f6a62;
+    --butter: #e6bd63;
+    --line: rgba(38, 35, 30, .14);
+  }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 650px at 12% -8%, #f4eee0 0%, transparent 62%),
+      radial-gradient(850px 600px at 108% 16%, #efe6cf 0%, transparent 58%),
+      var(--paper);
+    color: var(--ink);
+    font-family: "Work Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: clamp(30px, 6vw, 74px) clamp(18px, 4vw, 32px) 46px;
+  }
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: clamp(26px, 4vw, 42px);
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 15ch;
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(2.1rem, 5.4vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 50ch;
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.62;
+  }
+
+  .room {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 2.2vw, 20px);
+  }
+
+  .station {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 280px;
+    padding: clamp(16px, 2.6vw, 24px);
+    background: linear-gradient(180deg, #f8f3e8, #efe8d8);
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .75),
+      0 1px 2px rgba(38, 35, 30, .08),
+      0 24px 36px -28px rgba(38, 35, 30, .6);
+  }
+
+  .station h2 {
+    margin: 0 0 3px;
+    font-family: Fraunces, Georgia, serif;
+    font-weight: 600;
+    font-size: 1.14rem;
+    letter-spacing: .005em;
+  }
+
+  .hint {
+    margin: 0 0 12px;
+    max-width: 32ch;
+    color: var(--muted);
+    font-size: .85rem;
+    line-height: 1.45;
+  }
+
+  .stage {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 5px; }
+
+  /* ---------- squish ---------- */
+
+  .squish {
+    width: clamp(122px, 33vw, 172px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 48% 52% 54% 46% / 52% 48% 52% 48%;
+    cursor: grab;
+    touch-action: none;
+    background:
+      radial-gradient(circle at 32% 24%, #f2b0c2 0%, rgba(242, 176, 194, 0) 44%),
+      radial-gradient(circle at 70% 80%, #8c3a56 0%, rgba(140, 58, 86, 0) 56%),
+      linear-gradient(160deg, #d97a97, #a84161 72%);
+    box-shadow:
+      inset -12px -16px 26px rgba(74, 18, 38, .35),
+      inset 10px 12px 22px rgba(255, 255, 255, .3),
+      0 22px 30px -18px rgba(74, 18, 38, .6);
+    transform: translateZ(0);
+    transition: transform .75s cubic-bezier(.16, 1.28, .28, 1);
+    will-change: transform;
+  }
+
+  .squish.is-pressed {
+    cursor: grabbing;
+    transition: transform .07s linear;
+  }
+
+  .squish__face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    pointer-events: none;
+    opacity: .92;
+  }
+
+  .eyes { display: flex; gap: 24px; }
+
+  .eye {
+    width: 7px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3d1525;
+  }
+
+  .mouth {
+    width: 16px;
+    height: 7px;
+    border-radius: 0 0 12px 12px;
+    border-bottom: 2px solid #3d1525;
+  }
+
+  /* ---------- spinner ---------- */
+
+  .spinner {
+    width: clamp(168px, 40vw, 214px);
+    aspect-ratio: 1;
+    cursor: grab;
+    touch-action: none;
+    filter: drop-shadow(0 16px 18px rgba(38, 35, 30, .3));
+  }
+
+  .spinner.is-spinning { cursor: grabbing; }
+
+  /* ---------- bubbles ---------- */
+
+  .bubble-card .stage { align-items: start; }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(7px, 1.6vw, 10px);
+    width: calc(100% + 2 * clamp(16px, 2.6vw, 24px));
+    margin-inline: calc(-1 * clamp(16px, 2.6vw, 24px));
+    max-width: none;
+  }
+
+  .bubble {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    background: radial-gradient(circle at 34% 28%, #ffffff 0%, #dceee6 14%, #a9cfc4 76%, #8bb8ab 100%);
+    box-shadow:
+      inset 0 -2px 3px rgba(47, 106, 98, .28),
+      0 2px 3px rgba(38, 35, 30, .15);
+    transition: transform .12s ease, opacity .3s ease;
+  }
+
+  .bubble:active { transform: scale(.9); }
+
+  .bubble.popped {
+    pointer-events: none;
+    cursor: default;
+    background: radial-gradient(circle at 36% 30%, #ebe3d1 0%, #ded3bd 62%, #d2c5ad 100%);
+    box-shadow: inset 0 2px 4px rgba(38, 35, 30, .24);
+    animation: pop .3s cubic-bezier(.2, 1.5, .4, 1);
+    transform: scale(.86);
+  }
+
+  .bubble.popped::after {
+    content: "";
+    position: absolute;
+    inset: 28% 24% 32% 30%;
+    border-radius: 55% 45% 50% 50%;
+    background: rgba(255, 255, 255, .32);
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.18); }
+    100% { transform: scale(.86); }
+  }
+
+  .refill {
+    margin-top: 12px;
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    color: var(--teal);
+    font: inherit;
+    font-size: .8rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* ---------- clicker ---------- */
+
+  .clicker {
+    width: clamp(112px, 28vw, 142px);
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #efe8d8;
+    font-family: Fraunces, Georgia, serif;
+    font-size: .92rem;
+    letter-spacing: .01em;
+    background: radial-gradient(circle at 36% 26%, #70a096 0%, #2f6a62 54%, #1d4842 100%);
+    box-shadow:
+      inset 0 -9px 15px rgba(9, 29, 26, .55),
+      inset 0 6px 12px rgba(255, 255, 255, .26),
+      0 9px 0 #d5ccb8,
+      0 16px 24px -12px rgba(38, 35, 30, .6);
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+
+  .clicker:active {
+    transform: translateY(6px);
+    box-shadow:
+      inset 0 -4px 10px rgba(9, 29, 26, .6),
+      inset 0 4px 8px rgba(255, 255, 255, .18),
+      0 3px 0 #d5ccb8,
+      0 7px 11px -8px rgba(38, 35, 30, .5);
+  }
+
+  /* ---------- knob ---------- */
+
+  .knob {
+    position: relative;
+    width: clamp(150px, 38vw, 188px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .knob.is-turning { cursor: grabbing; }
+
+  .knob__ticks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .knob__ticks line {
+    stroke: rgba(38, 35, 30, .26);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .knob__ticks line.active { stroke: var(--teal); stroke-width: 3.4; }
+
+  .knob__body {
+    position: relative;
+    width: 73%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 36% 28%, #f7f2e7, #dcd1ba 56%, #bdb096 84%, #a99a7d 100%);
+    box-shadow:
+      inset 0 -8px 14px rgba(38, 35, 30, .3),
+      inset 0 5px 10px rgba(255, 255, 255, .75),
+      0 14px 22px -12px rgba(38, 35, 30, .6),
+      0 3px 0 #b2a488;
+    will-change: transform;
+  }
+
+  .knob__body::before {
+    content: "";
+    width: 48%;
+    height: 48%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 32%, #fbf7ee, #e7dcc6 70%, #d6c9b0 100%);
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, .8), inset 0 -2px 4px rgba(38, 35, 30, .18);
+  }
+
+  .knob__line {
+    position: absolute;
+    top: 9%;
+    left: 50%;
+    width: 3px;
+    height: 19%;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--teal);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .35);
+  }
+
+  /* ---------- slider ---------- */
+
+  .rail {
+    position: relative;
+    width: min(300px, 74vw);
+    height: 76px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e4dac7, #d4c8b0);
+    box-shadow:
+      inset 0 3px 6px rgba(38, 35, 30, .28),
+      inset 0 -2px 0 rgba(255, 255, 255, .55),
+      0 16px 24px -18px rgba(38, 35, 30, .55);
+    touch-action: none;
+    cursor: ew-resize;
+    outline-offset: 6px;
+  }
+
+  .rail::before {
+    content: "";
+    position: absolute;
+    inset: 10px 26px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #cec2a8, #bcaf95);
+    box-shadow: inset 0 3px 5px rgba(38, 35, 30, .32);
+  }
+
+  .rail__ticks {
+    position: absolute;
+    inset: 10px 26px;
+    border-radius: 999px;
+    opacity: .8;
+    background: repeating-linear-gradient(90deg, rgba(38, 35, 30, .3) 0 1.5px, transparent 1.5px calc(100% / 11));
+  }
+
+  .rail__thumb {
+    position: absolute;
+    top: 50%;
+    left: 26px;
+    width: 52px;
+    height: 58px;
+    border-radius: 16px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, #f8f3e8, #e6dcc7);
+    box-shadow:
+      0 7px 11px -5px rgba(38, 35, 30, .45),
+      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 -2px 4px rgba(38, 35, 30, .2);
+    transition: left .22s cubic-bezier(.22, 1.35, .35, 1);
+  }
+
+  .rail__thumb::before {
+    content: "";
+    width: 20px;
+    height: 30px;
+    border-radius: 6px;
+    background: repeating-linear-gradient(180deg, rgba(38, 35, 30, .32) 0 2px, transparent 2px 7px);
+  }
+
+  .rail.is-dragging .rail__thumb { transition: left .04s linear; }
+
+  /* ---------- joystick ---------- */
+
+  .joystick {
+    position: relative;
+    width: clamp(172px, 41vw, 208px);
+    aspect-ratio: 1;
+    perspective: 560px;
+    touch-action: none;
+    cursor: grab;
+    outline-offset: 6px;
+  }
+
+  .joystick.is-dragging { cursor: grabbing; }
+
+  .joystick__plate {
+    position: absolute;
+    inset: 8%;
+    border-radius: 32%;
+    background: radial-gradient(circle at 32% 24%, #57514a 0%, #35312b 46%, #221f1a 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, .16),
+      inset 0 -6px 10px rgba(8, 7, 6, .55),
+      0 18px 24px -16px rgba(38, 35, 30, .7),
+      0 3px 0 #16130f;
+  }
+
+  .joystick__well {
+    position: absolute;
+    left: 50%;
+    top: 72%;
+    width: 46%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #37322b 0%, #23201b 62%, #13110e 100%);
+    box-shadow:
+      inset 0 7px 11px rgba(0, 0, 0, .75),
+      inset 0 -2px 3px rgba(255, 255, 255, .1),
+      0 0 0 3px rgba(38, 35, 30, .22),
+      0 0 0 9px rgba(38, 35, 30, .12);
+  }
+
+  .joystick__lever {
+    position: absolute;
+    left: 50%;
+    top: 72%;
+    width: 13%;
+    height: 53%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -100%) rotateX(0deg) rotateZ(0deg);
+    transform-origin: 50% 100%;
+    will-change: transform;
+    transition: transform .4s cubic-bezier(.18, 1.55, .3, 1);
+    z-index: 1;
+  }
+
+  .joystick.is-dragging .joystick__lever { transition: transform .05s linear; }
+
+  .joystick__shaft {
+    width: 62%;
+    flex: 1;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1b1916 0%, #4a443b 42%, #2b2822 72%, #161310 100%);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, .5),
+      inset 0 1px 0 rgba(255, 255, 255, .22);
+  }
+
+  .joystick__ball {
+    width: 220%;
+    aspect-ratio: 1;
+    margin-bottom: -12%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #f6c4d2 0%, #d17894 32%, #b0506e 64%, #7d3550 100%);
+    box-shadow:
+      inset -4px -6px 9px rgba(74, 18, 38, .5),
+      inset 4px 5px 8px rgba(255, 255, 255, .4),
+      0 8px 12px -6px rgba(38, 35, 30, .6);
+  }
+
+  /* ---------- flip switch ---------- */
+
+  .flipswitch {
+    position: relative;
+    width: min(190px, 46vw);
+    height: 108px;
+    border-radius: 24px;
+    perspective: 520px;
+    touch-action: none;
+    cursor: pointer;
+    outline-offset: 6px;
+    background: linear-gradient(180deg, #f4eee1, #e2d8c4);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .85),
+      inset 0 -2px 3px rgba(38, 35, 30, .14),
+      0 18px 26px -20px rgba(38, 35, 30, .6),
+      0 2px 0 #cfc3ab;
+  }
+
+  .flipswitch::before,
+  .flipswitch::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d8cdb8, #b3a58b);
+    box-shadow: inset 0 1px 1px rgba(38, 35, 30, .5), 0 1px 0 rgba(255, 255, 255, .5);
+  }
+
+  .flipswitch::before { top: 10px; left: 12px; }
+  .flipswitch::after { bottom: 10px; right: 12px; }
+
+  .flipswitch__slot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 58px;
+    height: 78px;
+    transform: translate(-50%, -50%);
+    border-radius: 15px;
+    background: linear-gradient(180deg, #2b2822, #191612);
+    box-shadow:
+      inset 0 3px 6px rgba(0, 0, 0, .7),
+      0 1px 0 rgba(255, 255, 255, .4);
+  }
+
+  .flipswitch__lever {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 52px;
+    height: 68px;
+    border-radius: 13px;
+    transform: translate(-50%, -50%) rotateX(-34deg);
+    transform-origin: 50% 54%;
+    will-change: transform;
+    transition: transform .22s cubic-bezier(.3, 1.5, .5, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    background: linear-gradient(180deg, #f3ecdc 0%, #ded3bd 58%, #c4b69c 100%);
+    box-shadow:
+      0 4px 0 #a3937a,
+      0 9px 12px -6px rgba(38, 35, 30, .5),
+      inset 0 1px 0 rgba(255, 255, 255, .9),
+      inset 0 -3px 4px rgba(38, 35, 30, .22);
+  }
+
+  .flipswitch__lever::before {
+    content: "";
+    width: 16px;
+    height: 34px;
+    border-radius: 8px;
+    background: repeating-linear-gradient(180deg, rgba(38, 35, 30, .2) 0 2px, transparent 2px 8px);
+  }
+
+  .flipswitch__lever::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .4);
+  }
+
+  .flipswitch.is-on .flipswitch__lever::after { background: var(--teal); }
+
+  /* ---------- wobble figure ---------- */
+
+  .tipper {
+    position: relative;
+    width: clamp(160px, 38vw, 190px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: end center;
+    padding-bottom: 8%;
+    touch-action: none;
+    cursor: grab;
+    outline-offset: 6px;
+  }
+
+  .tipper.is-dragging { cursor: grabbing; }
+
+  .tipper__plate {
+    position: absolute;
+    bottom: 2%;
+    width: 74%;
+    height: 20%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 45% 34%, #ede4d1, #d6c9b0 62%, #bfb096 100%);
+    box-shadow:
+      0 12px 18px -12px rgba(38, 35, 30, .6),
+      inset 0 1px 0 rgba(255, 255, 255, .8);
+  }
+
+  .tipper__figure {
+    position: relative;
+    width: 56%;
+    aspect-ratio: .84;
+    display: flex;
+    justify-content: center;
+    transform-origin: 50% 94%;
+    will-change: transform;
+    border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+    background: linear-gradient(160deg, #f4d493, #dfae55 58%, #b98733 100%);
+    box-shadow:
+      inset -8px -10px 16px rgba(99, 66, 12, .35),
+      inset 8px 8px 14px rgba(255, 255, 255, .45),
+      0 12px 16px -12px rgba(38, 35, 30, .55);
+  }
+
+  .tipper__figure::after {
+    content: "";
+    position: absolute;
+    bottom: 8%;
+    width: 44%;
+    height: 20%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, rgba(120, 80, 20, .38), transparent 72%);
+  }
+
+  .tipper__face {
+    position: absolute;
+    top: 21%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tipper__eyes { display: flex; gap: 18px; }
+
+  .tipper__eye {
+    width: 7px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a2a10;
+  }
+
+  .tipper__mouth {
+    width: 14px;
+    height: 7px;
+    border-radius: 0 0 11px 11px;
+    border-bottom: 2px solid #3a2a10;
+  }
+
+  /* ---------- rattle ---------- */
+
+  .rattle {
+    position: relative;
+    width: clamp(126px, 31vw, 152px);
+    aspect-ratio: .84;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    cursor: grab;
+    outline-offset: 6px;
+  }
+
+  .rattle.is-shaking { cursor: grabbing; }
+
+  .rattle__body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    will-change: transform;
+    border-radius: 50% 50% 46% 46% / 54% 54% 46% 46%;
+    background:
+      radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .55) 0%, transparent 40%),
+      radial-gradient(circle at 70% 76%, rgba(20, 18, 16, .18) 0%, transparent 58%),
+      linear-gradient(160deg, #9cc7bd 0%, #2f6a62 58%, #1d4842 100%);
+    box-shadow:
+      inset -8px -10px 16px rgba(9, 29, 26, .4),
+      inset 8px 10px 14px rgba(255, 255, 255, .28),
+      0 16px 22px -14px rgba(38, 35, 30, .6);
+  }
+
+  .rattle__body::before {
+    content: "";
+    position: absolute;
+    inset: 22% 18% 26% 22%;
+    border-radius: 50%;
+    opacity: .8;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(255, 255, 255, .5) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 52% 62%, rgba(255, 255, 255, .42) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 76% 28%, rgba(255, 255, 255, .45) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 38% 78%, rgba(255, 255, 255, .36) 0 2px, transparent 2.5px),
+      radial-gradient(circle at 66% 84%, rgba(255, 255, 255, .4) 0 2px, transparent 2.5px);
+  }
+
+  .rattle__cap {
+    position: absolute;
+    top: 3%;
+    width: 24%;
+    height: 8%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e8dfcb, #bfb096);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .8),
+      0 2px 3px rgba(38, 35, 30, .3);
+  }
+
+  .rattle__shade {
+    position: absolute;
+    bottom: -7%;
+    width: 82%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(38, 35, 30, .26), transparent 72%);
+  }
+
+  /* ---------- foot ---------- */
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: clamp(26px, 4vw, 40px);
+    color: var(--muted);
+    font-size: .82rem;
+  }
+
+  .foot p { margin: 0; }
+
+  .sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .25);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background .15s ease, opacity .15s ease;
+  }
+
+  .sound:hover { background: rgba(255, 255, 255, .5); }
+  .sound[aria-pressed="false"] { opacity: .55; }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 3px rgba(47, 106, 98, .16);
+  }
+
+  .sound[aria-pressed="false"] .dot {
+    background: var(--muted);
+    box-shadow: none;
+  }
+
+  @media (min-width: 880px) {
+    .room { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 720px) {
+    .room { grid-template-columns: 1fr; }
+    .station { min-height: 240px; }
+    .lede { font-size: .95rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble.popped { animation-duration: .01s; }
+    .squish { transition-duration: .2s; }
+    .squish.is-pressed { transition-duration: .05s; }
+    .joystick__lever { transition-duration: .16s; }
+    .flipswitch__lever { transition-duration: .1s; }
+  }
 </style>
 </head>
 <body>
+<main>
+  <header class="masthead">
+    <h1>A quiet place for restless hands.</h1>
+    <p class="lede">Ten small things to push, spin, pop, click, turn, slide, spring, flip, tip, and shake. There is nothing to win and no timer running — just somewhere for the energy to go.</p>
+  </header>
+
+  <section class="room" aria-label="Fidget stations">
+
+    <div class="station">
+      <h2>Squish</h2>
+      <p class="hint">Press and drag. It pushes back.</p>
+      <div class="stage">
+        <div class="squish" id="squish" role="button" tabindex="0" aria-label="Squish the blob">
+          <span class="squish__face" aria-hidden="true">
+            <span class="eyes"><span class="eye"></span><span class="eye"></span></span>
+            <span class="mouth"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Spin</h2>
+      <p class="hint">Drag to fling it. Flick it for a fast one.</p>
+      <div class="stage">
+        <svg class="spinner" id="spinner" viewBox="0 0 200 200" role="button" tabindex="0" aria-label="Fidget spinner">
+          <defs>
+            <radialGradient id="gTeal" cx="34%" cy="26%" r="78%">
+              <stop offset="0" stop-color="#96c4b7"/>
+              <stop offset=".55" stop-color="#2f6a62"/>
+              <stop offset="1" stop-color="#1b453e"/>
+            </radialGradient>
+            <radialGradient id="gRose" cx="34%" cy="26%" r="78%">
+              <stop offset="0" stop-color="#f1b3c5"/>
+              <stop offset=".55" stop-color="#c4617f"/>
+              <stop offset="1" stop-color="#8d3d5a"/>
+            </radialGradient>
+            <radialGradient id="gButter" cx="34%" cy="26%" r="78%">
+              <stop offset="0" stop-color="#f7e3ae"/>
+              <stop offset=".55" stop-color="#e6bd63"/>
+              <stop offset="1" stop-color="#b78d39"/>
+            </radialGradient>
+            <radialGradient id="gPivot" cx="36%" cy="28%" r="76%">
+              <stop offset="0" stop-color="#514c44"/>
+              <stop offset=".6" stop-color="#2a2722"/>
+              <stop offset="1" stop-color="#141210"/>
+            </radialGradient>
+          </defs>
+          <g id="rotor" style="transform-origin: 100px 100px">
+            <g>
+              <circle cx="143" cy="100" r="44" fill="url(#gTeal)" stroke="rgba(20,18,16,.12)" stroke-width="1.5"/>
+              <circle cx="143" cy="100" r="17" fill="rgba(255,255,255,.16)"/>
+              <circle cx="133" cy="88" r="3.4" fill="rgba(20,40,36,.35)"/>
+              <circle cx="133" cy="112" r="3.4" fill="rgba(20,40,36,.35)"/>
+            </g>
+            <g transform="rotate(120 100 100)">
+              <circle cx="143" cy="100" r="44" fill="url(#gRose)" stroke="rgba(20,18,16,.12)" stroke-width="1.5"/>
+              <circle cx="143" cy="100" r="17" fill="rgba(255,255,255,.16)"/>
+              <circle cx="133" cy="88" r="3.4" fill="rgba(74,18,38,.3)"/>
+              <circle cx="133" cy="112" r="3.4" fill="rgba(74,18,38,.3)"/>
+            </g>
+            <g transform="rotate(240 100 100)">
+              <circle cx="143" cy="100" r="44" fill="url(#gButter)" stroke="rgba(20,18,16,.12)" stroke-width="1.5"/>
+              <circle cx="143" cy="100" r="17" fill="rgba(255,255,255,.16)"/>
+              <circle cx="133" cy="88" r="3.4" fill="rgba(74,54,12,.32)"/>
+              <circle cx="133" cy="112" r="3.4" fill="rgba(74,54,12,.32)"/>
+            </g>
+            <circle cx="100" cy="100" r="24" fill="url(#gPivot)"/>
+            <circle cx="100" cy="100" r="24" fill="none" stroke="rgba(239,232,216,.3)" stroke-width="1.6"/>
+            <circle cx="100" cy="100" r="7" fill="rgba(239,232,216,.14)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="station bubble-card">
+      <h2>Pop</h2>
+      <p class="hint">Twenty bubbles. Pop them all, then start over.</p>
+      <div class="stage">
+        <div>
+          <div class="wrap" id="bubbleWrap"></div>
+          <button class="refill" id="refill" type="button">Fresh sheet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Click</h2>
+      <p class="hint">One big, soft thock. Press it as often as you like.</p>
+      <div class="stage">
+        <button class="clicker" id="clicker" type="button">Press</button>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Knob</h2>
+      <p class="hint">Turn it in little steps. It clicks into place.</p>
+      <div class="stage">
+        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Knob" aria-valuemin="0" aria-valuemax="14" aria-valuenow="7">
+          <svg class="knob__ticks" id="knobTicks" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <div class="knob__body" id="knobBody">
+            <span class="knob__line" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Slider</h2>
+      <p class="hint">Ratchet it across. Twelve little notches.</p>
+      <div class="stage">
+        <div class="rail" id="rail" role="slider" tabindex="0" aria-label="Ratchet slider" aria-valuemin="0" aria-valuemax="11" aria-valuenow="5">
+          <div class="rail__ticks" aria-hidden="true"></div>
+          <div class="rail__thumb" id="railThumb" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Joystick</h2>
+      <p class="hint">Push it any direction. Let go and it springs back.</p>
+      <div class="stage">
+        <div class="joystick" id="joystick" role="button" tabindex="0" aria-label="Springy joystick">
+          <div class="joystick__plate" aria-hidden="true">
+            <div class="joystick__well"></div>
+            <div class="joystick__lever" id="joystickLever">
+              <div class="joystick__ball"></div>
+              <div class="joystick__shaft"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Switch</h2>
+      <p class="hint">Flick it over. It snaps with a click.</p>
+      <div class="stage">
+        <div class="flipswitch" id="flipswitch" role="switch" tabindex="0" aria-label="Flip switch" aria-checked="true">
+          <div class="flipswitch__slot" aria-hidden="true"></div>
+          <div class="flipswitch__lever" id="flipswLever" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Wobble</h2>
+      <p class="hint">Tip it over. It rights itself with a wobble.</p>
+      <div class="stage">
+        <div class="tipper" id="tipper" role="button" tabindex="0" aria-label="Weighted figure — tip it and watch it wobble back">
+          <div class="tipper__plate" aria-hidden="true"></div>
+          <div class="tipper__figure" id="tipperFigure" aria-hidden="true">
+            <div class="tipper__face">
+              <span class="tipper__eyes"><span class="tipper__eye"></span><span class="tipper__eye"></span></span>
+              <span class="tipper__mouth"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="station">
+      <h2>Rattle</h2>
+      <p class="hint">Shake it. It hisses softly and settles.</p>
+      <div class="stage">
+        <div class="rattle" id="rattle" role="button" tabindex="0" aria-label="Egg rattle — shake it">
+          <div class="rattle__body" id="rattleBody" aria-hidden="true">
+            <span class="rattle__cap"></span>
+          </div>
+          <div class="rattle__shade" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <footer class="foot">
+    <p>Made for the two minutes between meetings.</p>
+    <button class="sound" id="sound" type="button" aria-pressed="true">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="soundLabel">Sound on</span>
+    </button>
+  </footer>
+</main>
+
 <script>
-(async function () {
-  var payload = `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`;
-  if (!window.DecompressionStream) {
-    document.body.innerHTML = '<p class="fallback">This browser is too old to open the fidget room. Please use a current version of Chrome, Safari, Firefox or Edge.</p>';
-    return;
+(function () {
+  'use strict';
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------- sound ---------------- */
+
+  var audioCtx = null;
+  var master = null;
+  var noiseBuffer = null;
+  var soundOn = true;
+
+  function audio() {
+    if (!audioCtx) {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      audioCtx = new Ctx();
+      master = audioCtx.createGain();
+      master.gain.value = 0.5;
+      master.connect(audioCtx.destination);
+
+      var len = Math.floor(audioCtx.sampleRate * 0.12);
+      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
   }
-  try {
-    var bytes = Uint8Array.from(atob(payload.replace(/\s+/g, '')), function (c) { return c.charCodeAt(0); });
-    var html = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    var frame = document.createElement('iframe');
-    frame.title = 'Fidget room';
-    frame.srcdoc = html;
-    document.body.appendChild(frame);
-  } catch (err) {
-    document.body.innerHTML = '<p class="fallback">The fidget room could not be unpacked in this browser.</p>';
+
+  function envelope(gain, t0, peak, dur) {
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   }
+
+  function noiseBurst(dur, freq, q, peak, type) {
+    var c = audio();
+    if (!c || !soundOn) return;
+    var src = c.createBufferSource();
+    src.buffer = noiseBuffer;
+    var filter = c.createBiquadFilter();
+    filter.type = type || 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = q;
+    var gain = c.createGain();
+    envelope(gain, c.currentTime, peak, dur);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(master);
+    src.start();
+    src.stop(c.currentTime + dur + 0.02);
+  }
+
+  function tone(startFreq, endFreq, dur, peak, type) {
+    var c = audio();
+    if (!c || !soundOn) return;
+    var osc = c.createOscillator();
+    osc.type = type || 'sine';
+    var t0 = c.currentTime;
+    osc.frequency.setValueAtTime(startFreq, t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+    var gain = c.createGain();
+    envelope(gain, t0, peak, dur);
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start();
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function sound(kind) {
+    if (!soundOn) return;
+    if (kind === 'pop') {
+      noiseBurst(0.055, 1500, 0.9, 0.42);
+      tone(520, 170, 0.07, 0.16);
+    } else if (kind === 'tick') {
+      noiseBurst(0.018, 3200, 2, 0.1);
+      tone(1900, 1250, 0.03, 0.045, 'triangle');
+    } else if (kind === 'thock') {
+      tone(148, 62, 0.14, 0.34);
+      noiseBurst(0.03, 720, 1, 0.11, 'lowpass');
+    } else if (kind === 'notch') {
+      noiseBurst(0.024, 2400, 1.3, 0.14);
+      tone(760, 470, 0.045, 0.05, 'triangle');
+    } else if (kind === 'spring') {
+      noiseBurst(0.05, 900, 0.9, 0.08, 'lowpass');
+      tone(230, 96, 0.17, 0.12, 'triangle');
+      tone(880, 620, 0.05, 0.028);
+    } else if (kind === 'flip') {
+      noiseBurst(0.032, 1800, 1.1, 0.18);
+      tone(330, 180, 0.06, 0.09, 'triangle');
+      tone(1500, 980, 0.02, 0.03);
+    } else if (kind === 'wobble') {
+      noiseBurst(0.07, 480, 0.7, 0.05, 'lowpass');
+      tone(180, 120, 0.35, 0.06, 'sine');
+      tone(420, 300, 0.2, 0.025, 'triangle');
+    } else if (kind === 'hiss') {
+      noiseBurst(0.14, 5600, 0.7, 0.035, 'highpass');
+      noiseBurst(0.03, 2800, 1.6, 0.02);
+    } else if (kind === 'squish') {
+      noiseBurst(0.18, 430, 0.8, 0.1, 'lowpass');
+      tone(120, 72, 0.2, 0.07);
+    }
+  }
+
+  /* ---------------- squish ---------------- */
+
+  var squish = document.getElementById('squish');
+  var squishPressed = false;
+
+  function squishTransform(nx, ny, pressed) {
+    if (!pressed) {
+      squish.style.transform = 'scale(1, 1)';
+      return;
+    }
+    var sx = 1.13 + nx * 0.16;
+    var sy = 0.87 - ny * 0.16;
+    var skew = nx * 4;
+    squish.style.transform = 'scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ') skewX(' + skew.toFixed(2) + 'deg)';
+  }
+
+  squish.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    squish.setPointerCapture(e.pointerId);
+    squishPressed = true;
+    squish.classList.add('is-pressed');
+    var r = squish.getBoundingClientRect();
+    var nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    var ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+    squishTransform(nx, ny, true);
+    sound('squish');
+  });
+
+  squish.addEventListener('pointermove', function (e) {
+    if (!squishPressed) return;
+    var r = squish.getBoundingClientRect();
+    var nx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+    var ny = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+    squishTransform(nx, ny, true);
+  });
+
+  function releaseSquish() {
+    if (!squishPressed) return;
+    squishPressed = false;
+    squish.classList.remove('is-pressed');
+    squishTransform(0, 0, false);
+  }
+
+  squish.addEventListener('pointerup', releaseSquish);
+  squish.addEventListener('pointercancel', releaseSquish);
+  squish.addEventListener('lostpointercapture', releaseSquish);
+
+  squish.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    squish.classList.add('is-pressed');
+    squishTransform(0, 0, true);
+    sound('squish');
+    window.setTimeout(function () {
+      squish.classList.remove('is-pressed');
+      squishTransform(0, 0, false);
+    }, reduceMotion ? 120 : 280);
+  });
+
+  /* ---------------- spinner ---------------- */
+
+  var spinner = document.getElementById('spinner');
+  var rotor = document.getElementById('rotor');
+
+  var angle = -30;
+  var velocity = 0;
+  var dragging = false;
+  var lastAngle = null;
+  var lastTime = 0;
+  var lastFrame = performance.now();
+  var lastSector = Math.floor(angle / 120);
+  var lastTickAt = 0;
+  var rafId = null;
+  var travel = 0;
+
+  function centerOf(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function pointerAngle(e, c) {
+    return Math.atan2(e.clientY - c.y, e.clientX - c.x) * 180 / Math.PI;
+  }
+
+  function normalizeDeg(d) {
+    while (d > 180) d -= 360;
+    while (d < -180) d += 360;
+    return d;
+  }
+
+  function paintRotor() {
+    rotor.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+  }
+
+  function startSpinLoop() {
+    if (rafId === null) rafId = window.requestAnimationFrame(spinFrame);
+  }
+
+  function spinFrame(now) {
+    var dt = Math.min(48, now - lastFrame);
+    lastFrame = now;
+
+    if (!dragging) {
+      angle += velocity * dt;
+      velocity *= Math.pow(0.985, dt / 16.7);
+      if (Math.abs(velocity) < 0.0006) velocity = 0;
+    }
+
+    var sector = Math.floor(angle / 120);
+    if (sector !== lastSector) {
+      lastSector = sector;
+      if (Math.abs(velocity) > 0.02 && now - lastTickAt > 38) {
+        lastTickAt = now;
+        sound('tick');
+      }
+    }
+
+    paintRotor();
+
+    if (dragging || velocity !== 0) {
+      rafId = window.requestAnimationFrame(spinFrame);
+    } else {
+      rafId = null;
+    }
+  }
+
+  spinner.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    spinner.setPointerCapture(e.pointerId);
+    dragging = true;
+    travel = 0;
+    spinner.classList.add('is-spinning');
+    var c = centerOf(spinner);
+    lastAngle = pointerAngle(e, c);
+    lastTime = performance.now();
+    lastFrame = lastTime;
+    startSpinLoop();
+  });
+
+  spinner.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var c = centerOf(spinner);
+    var a = pointerAngle(e, c);
+    var delta = normalizeDeg(a - lastAngle);
+    var now = performance.now();
+    var dt = Math.max(1, now - lastTime);
+
+    angle += delta;
+    velocity = velocity * 0.7 + (delta / dt) * 0.3;
+    velocity = Math.max(-2.6, Math.min(2.6, velocity));
+    travel += Math.abs(delta);
+    lastAngle = a;
+    lastTime = now;
+  });
+
+  function releaseSpinner(e) {
+    if (!dragging) return;
+    dragging = false;
+    spinner.classList.remove('is-spinning');
+
+    if (travel < 12) {
+      velocity = (Math.random() < 0.5 ? -1 : 1) * (1.1 + Math.random() * 1.2);
+    }
+    if (Math.abs(velocity) < 0.04) velocity = 0;
+
+    lastFrame = performance.now();
+    startSpinLoop();
+  }
+
+  spinner.addEventListener('pointerup', releaseSpinner);
+  spinner.addEventListener('pointercancel', releaseSpinner);
+  spinner.addEventListener('lostpointercapture', function () {
+    if (dragging) releaseSpinner();
+  });
+
+  spinner.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    velocity = (Math.random() < 0.5 ? -1 : 1) * (1.1 + Math.random() * 1.1);
+    lastFrame = performance.now();
+    startSpinLoop();
+  });
+
+  paintRotor();
+
+  /* ---------------- bubbles ---------------- */
+
+  var bubbleWrap = document.getElementById('bubbleWrap');
+  var refill = document.getElementById('refill');
+  var BUBBLE_COUNT = 20;
+
+  function popBubble(bubble) {
+    if (bubble.classList.contains('popped')) return;
+    bubble.classList.add('popped');
+    sound('pop');
+  }
+
+  function buildBubbles() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < BUBBLE_COUNT; i++) {
+      var bubble = document.createElement('button');
+      bubble.type = 'button';
+      bubble.className = 'bubble';
+      bubble.setAttribute('aria-label', 'Bubble ' + (i + 1));
+      bubble.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        popBubble(this);
+      });
+      bubble.addEventListener('click', function (e) {
+        if (e.detail === 0) popBubble(this);
+      });
+      frag.appendChild(bubble);
+    }
+    bubbleWrap.textContent = '';
+    bubbleWrap.appendChild(frag);
+  }
+
+  refill.addEventListener('click', buildBubbles);
+
+  buildBubbles();
+
+  /* ---------------- clicker ---------------- */
+
+  var clicker = document.getElementById('clicker');
+
+  clicker.addEventListener('pointerdown', function () {
+    sound('thock');
+  });
+
+  clicker.addEventListener('click', function (e) {
+    if (e.detail === 0) sound('thock');
+  });
+
+  /* ---------------- knob ---------------- */
+
+  var knob = document.getElementById('knob');
+  var knobBody = document.getElementById('knobBody');
+  var knobTicks = document.getElementById('knobTicks');
+
+  var KNOB_MIN = -140;
+  var KNOB_MAX = 140;
+  var KNOB_STEP = 20;
+  var KNOB_POSITIONS = (KNOB_MAX - KNOB_MIN) / KNOB_STEP + 1;
+  var knobIndex = Math.floor(KNOB_POSITIONS / 2);
+  var knobRaw = KNOB_MIN + knobIndex * KNOB_STEP;
+  var knobDragging = false;
+  var knobLastRounded = knobIndex;
+
+  (function buildKnobTicks() {
+    for (var i = 0; i < KNOB_POSITIONS; i++) {
+      var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', '100');
+      line.setAttribute('y1', '8');
+      line.setAttribute('x2', '100');
+      line.setAttribute('y2', '20');
+      line.setAttribute('transform', 'rotate(' + (KNOB_MIN + i * KNOB_STEP) + ' 100 100)');
+      knobTicks.appendChild(line);
+    }
+  })();
+
+  function knobAngleForIndex(index) {
+    return KNOB_MIN + index * KNOB_STEP;
+  }
+
+  function paintKnobState() {
+    for (var i = 0; i < knobTicks.children.length; i++) {
+      knobTicks.children[i].classList.toggle('active', i === knobIndex);
+    }
+    knob.setAttribute('aria-valuenow', String(knobIndex));
+    knob.setAttribute('aria-valuetext', 'notch ' + (knobIndex + 1) + ' of ' + KNOB_POSITIONS);
+  }
+
+  function knobSnap(animate, silent) {
+    knobIndex = Math.max(0, Math.min(KNOB_POSITIONS - 1, Math.round((knobRaw - KNOB_MIN) / KNOB_STEP)));
+    var target = knobAngleForIndex(knobIndex);
+    if (animate) {
+      knobBody.style.transition = 'transform .34s cubic-bezier(.22, 1.4, .32, 1)';
+      void knobBody.offsetWidth;
+    } else {
+      knobBody.style.transition = 'none';
+    }
+    knobBody.style.transform = 'rotate(' + target + 'deg)';
+    knobRaw = target;
+    paintKnobState();
+    if (!silent) sound('notch');
+  }
+
+  function knobAngleAt(e) {
+    var r = knob.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height / 2;
+    var ang = Math.atan2(e.clientX - cx, -(e.clientY - cy)) * 180 / Math.PI;
+    return Math.max(KNOB_MIN, Math.min(KNOB_MAX, ang));
+  }
+
+  knob.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    knob.setPointerCapture(e.pointerId);
+    knobDragging = true;
+    knob.classList.add('is-turning');
+    knobBody.style.transition = 'none';
+    var ang = knobAngleAt(e);
+    knobRaw = ang;
+    knobBody.style.transform = 'rotate(' + ang + 'deg)';
+    knobLastRounded = Math.max(0, Math.min(KNOB_POSITIONS - 1, Math.round((ang - KNOB_MIN) / KNOB_STEP)));
+  });
+
+  knob.addEventListener('pointermove', function (e) {
+    if (!knobDragging) return;
+    var ang = knobAngleAt(e);
+    knobRaw = ang;
+    knobBody.style.transform = 'rotate(' + ang + 'deg)';
+    var rounded = Math.max(0, Math.min(KNOB_POSITIONS - 1, Math.round((ang - KNOB_MIN) / KNOB_STEP)));
+    if (rounded !== knobLastRounded) {
+      knobLastRounded = rounded;
+      knobIndex = rounded;
+      paintKnobState();
+      sound('notch');
+    }
+  });
+
+  function releaseKnob() {
+    if (!knobDragging) return;
+    knobDragging = false;
+    knob.classList.remove('is-turning');
+    knobSnap(true, true);
+  }
+
+  knob.addEventListener('pointerup', releaseKnob);
+  knob.addEventListener('pointercancel', releaseKnob);
+  knob.addEventListener('lostpointercapture', releaseKnob);
+
+  knob.addEventListener('keydown', function (e) {
+    if (e.key === 'Home') {
+      e.preventDefault();
+      knobIndex = 0;
+      knobRaw = knobAngleForIndex(0);
+      knobSnap(false, false);
+      return;
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      knobIndex = KNOB_POSITIONS - 1;
+      knobRaw = knobAngleForIndex(knobIndex);
+      knobSnap(false, false);
+      return;
+    }
+
+    var delta = 0;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') delta = 1;
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') delta = -1;
+    else return;
+
+    e.preventDefault();
+    knobIndex = Math.max(0, Math.min(KNOB_POSITIONS - 1, knobIndex + delta));
+    knobRaw = knobAngleForIndex(knobIndex);
+    knobSnap(false, false);
+  });
+
+  knobBody.style.transition = 'none';
+  knobBody.style.transform = 'rotate(' + knobRaw + 'deg)';
+  paintKnobState();
+
+  /* ---------------- slider ---------------- */
+
+  var rail = document.getElementById('rail');
+  var railThumb = document.getElementById('railThumb');
+
+  var SLIDER_STEPS = 12;
+  var SLIDER_INSET = 26;
+  var sliderIndex = 5;
+  var sliderFloat = sliderIndex;
+  var sliderDragging = false;
+  var sliderLastRounded = sliderIndex;
+
+  function sliderUsableWidth() {
+    return Math.max(1, rail.getBoundingClientRect().width - SLIDER_INSET * 2);
+  }
+
+  function paintSlider(animate) {
+    var usable = sliderUsableWidth();
+    railThumb.style.transition = animate ? 'left .22s cubic-bezier(.22, 1.35, .35, 1)' : 'none';
+    railThumb.style.left = (SLIDER_INSET + (sliderIndex / (SLIDER_STEPS - 1)) * usable) + 'px';
+    rail.setAttribute('aria-valuenow', String(sliderIndex));
+  }
+
+  function sliderMoveTo(clientX) {
+    var rect = rail.getBoundingClientRect();
+    var usable = Math.max(1, rect.width - SLIDER_INSET * 2);
+    var f = Math.max(0, Math.min(1, (clientX - rect.left - SLIDER_INSET) / usable));
+    sliderFloat = f * (SLIDER_STEPS - 1);
+    railThumb.style.transition = 'none';
+    railThumb.style.left = (SLIDER_INSET + f * usable) + 'px';
+
+    var rounded = Math.round(sliderFloat);
+    if (rounded !== sliderLastRounded) {
+      sliderLastRounded = rounded;
+      sound('notch');
+    }
+  }
+
+  rail.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    rail.setPointerCapture(e.pointerId);
+    sliderDragging = true;
+    rail.classList.add('is-dragging');
+    sliderMoveTo(e.clientX);
+  });
+
+  rail.addEventListener('pointermove', function (e) {
+    if (!sliderDragging) return;
+    sliderMoveTo(e.clientX);
+  });
+
+  function releaseSlider() {
+    if (!sliderDragging) return;
+    sliderDragging = false;
+    rail.classList.remove('is-dragging');
+    sliderIndex = Math.max(0, Math.min(SLIDER_STEPS - 1, Math.round(sliderFloat)));
+    paintSlider(true);
+  }
+
+  rail.addEventListener('pointerup', releaseSlider);
+  rail.addEventListener('pointercancel', releaseSlider);
+  rail.addEventListener('lostpointercapture', releaseSlider);
+
+  function setSliderTo(index) {
+    sliderIndex = Math.max(0, Math.min(SLIDER_STEPS - 1, index));
+    sliderFloat = sliderIndex;
+    paintSlider(false);
+    sliderLastRounded = sliderIndex;
+    sound('notch');
+  }
+
+  rail.addEventListener('keydown', function (e) {
+    if (e.key === 'Home') {
+      e.preventDefault();
+      setSliderTo(0);
+      return;
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      setSliderTo(SLIDER_STEPS - 1);
+      return;
+    }
+
+    var delta = 0;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = 1;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -1;
+    else return;
+
+    e.preventDefault();
+    setSliderTo(sliderIndex + delta);
+  });
+
+  window.addEventListener('resize', function () {
+    if (!sliderDragging) paintSlider(false);
+  });
+
+  paintSlider(false);
+
+  /* ---------------- joystick ---------------- */
+
+  var joystick = document.getElementById('joystick');
+  var joystickLever = document.getElementById('joystickLever');
+
+  var stickDragging = false;
+  var stickNudgeTimer = null;
+
+  function stickPaint(nx, ny, animate) {
+    joystickLever.style.transition = animate
+      ? (reduceMotion ? 'transform .12s ease' : 'transform .4s cubic-bezier(.18, 1.55, .3, 1)')
+      : 'none';
+    joystickLever.style.transform =
+      'translate(-50%, -100%) rotateX(' + (ny * 22).toFixed(2) + 'deg) rotateZ(' + (nx * 16).toFixed(2) + 'deg)';
+  }
+
+  function stickAim(e) {
+    var r = joystick.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height * 0.72;
+    var nx = (e.clientX - cx) / (r.width * 0.42);
+    var ny = (e.clientY - cy) / (r.height * 0.42);
+    var len = Math.sqrt(nx * nx + ny * ny);
+    if (len > 1) {
+      nx /= len;
+      ny /= len;
+    }
+    stickPaint(nx, ny, false);
+  }
+
+  joystick.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    joystick.setPointerCapture(e.pointerId);
+    stickDragging = true;
+    joystick.classList.add('is-dragging');
+    window.clearTimeout(stickNudgeTimer);
+    stickAim(e);
+  });
+
+  joystick.addEventListener('pointermove', function (e) {
+    if (!stickDragging) return;
+    stickAim(e);
+  });
+
+  function releaseStick() {
+    if (!stickDragging) return;
+    stickDragging = false;
+    joystick.classList.remove('is-dragging');
+    stickPaint(0, 0, true);
+    sound('spring');
+  }
+
+  joystick.addEventListener('pointerup', releaseStick);
+  joystick.addEventListener('pointercancel', releaseStick);
+  joystick.addEventListener('lostpointercapture', releaseStick);
+
+  joystick.addEventListener('keydown', function (e) {
+    var nx = 0;
+    var ny = 0;
+
+    if (e.key === 'ArrowRight') nx = 1;
+    else if (e.key === 'ArrowLeft') nx = -1;
+    else if (e.key === 'ArrowDown') ny = 1;
+    else if (e.key === 'ArrowUp') ny = -1;
+    else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      stickPaint(0, -0.8, false);
+      sound('spring');
+      window.clearTimeout(stickNudgeTimer);
+      stickNudgeTimer = window.setTimeout(function () {
+        stickPaint(0, 0, true);
+      }, 200);
+      return;
+    } else return;
+
+    e.preventDefault();
+    stickPaint(nx, ny, false);
+    sound('tick');
+    window.clearTimeout(stickNudgeTimer);
+    stickNudgeTimer = window.setTimeout(function () {
+      stickPaint(0, 0, true);
+      sound('spring');
+    }, 180);
+  });
+
+  stickPaint(0, 0, false);
+
+  /* ---------------- flip switch ---------------- */
+
+  var flipswitch = document.getElementById('flipswitch');
+  var flipLever = document.getElementById('flipswLever');
+
+  var switchOn = true;
+  var flipDragging = false;
+  var flipStartY = 0;
+
+  function paintFlip(animate) {
+    flipLever.style.transition = animate
+      ? (reduceMotion ? 'transform .1s ease' : 'transform .22s cubic-bezier(.3, 1.5, .5, 1)')
+      : 'none';
+    flipLever.style.transform =
+      'translate(-50%, -50%) rotateX(' + (switchOn ? -34 : 34) + 'deg)';
+    flipswitch.classList.toggle('is-on', switchOn);
+    flipswitch.setAttribute('aria-checked', String(switchOn));
+  }
+
+  function setFlip(on) {
+    if (switchOn === on) return;
+    switchOn = on;
+    paintFlip(true);
+    sound('flip');
+  }
+
+  flipswitch.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    flipswitch.setPointerCapture(e.pointerId);
+    flipDragging = true;
+    flipStartY = e.clientY;
+  });
+
+  flipswitch.addEventListener('pointerup', function (e) {
+    if (!flipDragging) return;
+    flipDragging = false;
+    var dy = e.clientY - flipStartY;
+    if (Math.abs(dy) > 12) setFlip(dy < 0);
+    else setFlip(!switchOn);
+  });
+
+  flipswitch.addEventListener('pointercancel', function () {
+    flipDragging = false;
+  });
+
+  flipswitch.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      setFlip(!switchOn);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setFlip(true);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setFlip(false);
+    }
+  });
+
+  paintFlip(false);
+
+  /* ---------------- wobble figure ---------------- */
+
+  var tipper = document.getElementById('tipper');
+  var tipperFigure = document.getElementById('tipperFigure');
+
+  var TIP_MAX = 30;
+  var tipDragging = false;
+  var tipX = 0;
+  var tipRaf = null;
+  var tipTimer = null;
+
+  function paintTilt(angle) {
+    tipperFigure.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+  }
+
+  function tipAngleAt(e) {
+    var r = tipper.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var half = Math.max(1, r.width * 0.42);
+    return Math.max(-TIP_MAX, Math.min(TIP_MAX, ((e.clientX - cx) / half) * TIP_MAX));
+  }
+
+  function startWobble(fromAngle) {
+    cancelAnimationFrame(tipRaf);
+
+    if (reduceMotion) {
+      paintTilt(0);
+      return;
+    }
+
+    var amp = Math.max(-TIP_MAX, Math.min(TIP_MAX, fromAngle));
+    if (Math.abs(amp) < 4) amp = (Math.random() < 0.5 ? -1 : 1) * 12;
+
+    var start = performance.now();
+    sound('wobble');
+
+    function frame(now) {
+      var t = (now - start) / 1000;
+      var decay = Math.exp(-3.4 * t);
+
+      if (decay < 0.02) {
+        paintTilt(0);
+        return;
+      }
+
+      paintTilt(amp * Math.cos(11 * t) * decay);
+      tipRaf = requestAnimationFrame(frame);
+    }
+
+    tipRaf = requestAnimationFrame(frame);
+  }
+
+  tipper.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    tipper.setPointerCapture(e.pointerId);
+    tipDragging = true;
+    tipper.classList.add('is-dragging');
+    cancelAnimationFrame(tipRaf);
+    window.clearTimeout(tipTimer);
+    tipX = tipAngleAt(e);
+    paintTilt(tipX);
+  });
+
+  tipper.addEventListener('pointermove', function (e) {
+    if (!tipDragging) return;
+    tipX = tipAngleAt(e);
+    paintTilt(tipX);
+  });
+
+  function releaseTipper() {
+    if (!tipDragging) return;
+    tipDragging = false;
+    tipper.classList.remove('is-dragging');
+    startWobble(tipX);
+  }
+
+  tipper.addEventListener('pointerup', releaseTipper);
+  tipper.addEventListener('pointercancel', releaseTipper);
+  tipper.addEventListener('lostpointercapture', releaseTipper);
+
+  tipper.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      tipX = (e.key === 'ArrowRight' ? 1 : -1) * TIP_MAX * 0.8;
+      paintTilt(tipX);
+      sound('tick');
+      window.clearTimeout(tipTimer);
+      tipTimer = window.setTimeout(function () { startWobble(tipX); }, 140);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      tipX = (Math.random() < 0.5 ? -1 : 1) * TIP_MAX * 0.75;
+      paintTilt(tipX);
+      window.clearTimeout(tipTimer);
+      tipTimer = window.setTimeout(function () { startWobble(tipX); }, 140);
+    }
+  });
+
+  paintTilt(0);
+
+  /* ---------------- rattle ---------------- */
+
+  var rattle = document.getElementById('rattle');
+  var rattleBody = document.getElementById('rattleBody');
+
+  var rattleDragging = false;
+  var rattleRaf = null;
+  var rattleLastX = 0;
+  var rattleLastTime = 0;
+  var rattleSpeed = 0;
+  var rattleLastHiss = 0;
+
+  function paintRattle(angle, shift) {
+    rattleBody.style.transform =
+      'translate(' + shift.toFixed(1) + 'px, 0) rotate(' + angle.toFixed(1) + 'deg)';
+  }
+
+  function rattleSettle(angle) {
+    cancelAnimationFrame(rattleRaf);
+
+    if (reduceMotion) {
+      paintRattle(0, 0);
+      return;
+    }
+
+    var start = performance.now();
+    var amp = Math.max(-16, Math.min(16, angle));
+
+    if (Math.abs(amp) < 2) amp = (Math.random() < 0.5 ? -1 : 1) * 5;
+
+    function frame(now) {
+      var t = (now - start) / 1000;
+      var decay = Math.exp(-6 * t);
+
+      if (decay < 0.03) {
+        paintRattle(0, 0);
+        return;
+      }
+
+      var wobble = Math.cos(17 * t) * decay;
+      paintRattle(amp * wobble, amp * wobble * 0.4);
+      rattleRaf = requestAnimationFrame(frame);
+    }
+
+    rattleRaf = requestAnimationFrame(frame);
+  }
+
+  rattle.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    rattle.setPointerCapture(e.pointerId);
+    rattleDragging = true;
+    rattle.classList.add('is-shaking');
+    cancelAnimationFrame(rattleRaf);
+    rattleLastX = e.clientX;
+    rattleLastTime = performance.now();
+    rattleSpeed = 0;
+  });
+
+  rattle.addEventListener('pointermove', function (e) {
+    if (!rattleDragging) return;
+
+    var now = performance.now();
+    var dt = Math.max(1, now - rattleLastTime);
+    var dx = e.clientX - rattleLastX;
+    var speed = Math.abs(dx) / dt;
+
+    rattleSpeed = rattleSpeed * 0.6 + speed * 0.4;
+    rattleLastX = e.clientX;
+    rattleLastTime = now;
+
+    var swing = Math.max(-18, Math.min(18, dx * 1.6));
+    paintRattle(swing, swing * 0.5);
+
+    if (rattleSpeed > 0.35 && now - rattleLastHiss > 110) {
+      rattleLastHiss = now;
+      sound('hiss');
+    }
+  });
+
+  function releaseRattle() {
+    if (!rattleDragging) return;
+    rattleDragging = false;
+    rattle.classList.remove('is-shaking');
+
+    var swing = Math.max(-18, Math.min(18, rattleSpeed * 18));
+    rattleSettle(swing);
+    sound('hiss');
+  }
+
+  rattle.addEventListener('pointerup', releaseRattle);
+  rattle.addEventListener('pointercancel', releaseRattle);
+  rattle.addEventListener('lostpointercapture', releaseRattle);
+
+  rattle.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    rattleSettle(14);
+    sound('hiss');
+  });
+
+  paintRattle(0, 0);
+
+  /* ---------------- sound toggle ---------------- */
+
+  var soundButton = document.getElementById('sound');
+  var soundLabel = document.getElementById('soundLabel');
+
+  soundButton.addEventListener('click', function () {
+    soundOn = !soundOn;
+    soundButton.setAttribute('aria-pressed', String(soundOn));
+    soundLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
+    if (soundOn) sound('tick');
+  });
+
+  /* Unlock audio on the first gesture. */
+  function unlock() {
+    audio();
+    window.removeEventListener('pointerdown', unlock);
+    window.removeEventListener('keydown', unlock);
+  }
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('keydown', unlock);
 })();
 </script>
 </body>
