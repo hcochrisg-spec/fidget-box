@@ -25,7 +25,7 @@ The whole room is one self-contained HTML file, `index.html`. There is nothing t
    git clone https://github.com/hcochrisg-spec/fidget-box.git
    ```
 
-2. Open `index.html` in any modern browser — double-clicking the file is enough. The page unpacks itself in the browser; no internet connection is needed.
+2. Open `index.html` in any modern browser — double-clicking the file is enough.
 
 If you'd rather serve it locally, run this from the folder containing the file:
 
