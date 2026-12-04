@@ -19,13 +19,13 @@ A quiet room of ten small digital fidget toys for restless hands. No scores, no 
 
 The whole room is one self-contained HTML file, `index.html`. There is nothing to install and nothing to build.
 
-1. Download `index.html` (or the repository: green **Code** button → **Download ZIP**), or clone it:
+1. Download the repository (green **Code** button → **Download ZIP**) or clone it:
 
    ```
    git clone https://github.com/hcochrisg-spec/fidget-box.git
    ```
 
-2. Open `index.html` in any modern browser — double-clicking the file is enough.
+2. Open `index.html` in any modern browser — double-clicking the file is enough. The page unpacks itself in the browser; no internet connection is needed.
 
 If you'd rather serve it locally, run this from the folder containing the file:
 
